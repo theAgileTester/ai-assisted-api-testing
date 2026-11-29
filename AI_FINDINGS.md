@@ -70,6 +70,7 @@ This log records what the AI got right, what had to be fixed, and why.
 | 26 Nov | PaymentIntent JSON schema: missing fields | Fixed | AI missed 28 of 45 real fields (38% field coverage), including critical ones: `last_payment_error`, `next_action`, `payment_method_types`. | Missing case |
 | 26 Nov | Schema comparison method | Open | Only field names were compared, not types or allowed values. Needs a schema validator (e.g. jsonschema). | Test gap |
 | 26 Nov | Creating the schema file | Fixed | Copy-paste lost the opening `{` and later added extra lines after the closing `}`. Fixed by writing the file from the terminal. | Setup |
+| 27 Nov | AI triage of 3 real failing tests (fresh chat) | Kept (2 of 3) | Classified all 3 as test problems and found the right root cause for 2. Missed the copy-paste cause in case 3 because I left the key evidence (the misplaced `def` line) out of the prompt. | Missing context (prompt) |
 
 ## Weekly metrics
 
@@ -79,6 +80,7 @@ Counted per AI output. Open items are not counted.
 |------|----------|------|-------|----------|-----------------|
 | 1 | 22 | 9 | 13 | 0 | 41% |
 | 2 | 15 | 9 | 6 | 0 | 60% |
+| 3 | 9 | 6 | 3 | 0 | 67% |
 
 **Week 1 takeaway:** Most fixes were weak assertions and unverified sources. AI listed the documented parameters well but missed real payment risks, which I added. Running the tests raised the score: some AI ideas turned out to be correct only once they were run.
 
@@ -98,3 +100,22 @@ even though ¥50 is the listed minimum.
 | Card decline | 1 | 1 | 0 |
 | Amount edge cases | 12 | 10 | 2 |
 | **Total** | **18** | **15 (83%)** | **2 (11%)** |
+
+**Week 3 takeaway:** The share of AI output I could use without changes rose again, to 67%.
+AI got the general rules right (every HTTP status and error type) but invented details
+(2 of 5 error codes) and missed fields and edge cases (28 of 45 PaymentIntent fields,
+over-refunds). In triage, AI found the root cause when the error message stated it, but not
+when the cause was in the code layout. Across three weeks, no failing test was a Stripe bug:
+every failure came from the test itself.
+
+### Week 3 test results (first run, per test case)
+
+| Feature | Test cases | Passed first run | Wrong assertions |
+|---------|------------|------------------|------------------|
+| Idempotency | 2 | 2 | 0 |
+| Refunds | 4 | 4 | 0 |
+| Error responses | 5 | 3 | 2 |
+| PaymentIntent schema | 1 | 1 | 0 |
+| **Total** | **12** | **10 (83%)** | **2 (17%)** |
+
+(The refund run that failed because of a copy-paste error is not counted against AI.)
