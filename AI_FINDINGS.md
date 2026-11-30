@@ -72,6 +72,14 @@ This log records what the AI got right, what had to be fixed, and why.
 | 26 Nov | Creating the schema file | Fixed | Copy-paste lost the opening `{` and later added extra lines after the closing `}`. Fixed by writing the file from the terminal. | Setup |
 | 27 Nov | AI triage of 3 real failing tests (fresh chat) | Kept (2 of 3) | Classified all 3 as test problems and found the right root cause for 2. Missed the copy-paste cause in case 3 because I left the key evidence (the misplaced `def` line) out of the prompt. | Missing context (prompt) |
 
+## Week 4 (30 Nov – 4 Dec 2026)
+
+| Date | AI output | Result | What happened | Mistake type |
+|------|-----------|--------|---------------|--------------|
+| 30 Nov | GitHub Actions workflow (AI) | Kept | Ran green first time: 34 passed, 0 skipped — so the Stripe secret was really read (Stripe tests skip without a key, and the run would still be green). | — |
+| 30 Nov | Secret in CI logs | Kept | Searched the run log for `sk_test`: no hits. The key shows as `***` in the step's env. | — |
+| 30 Nov | Workflow action versions | Open | AI used `actions/checkout@v4` and `actions/setup-python@v5`; GitHub warns they run on deprecated Node.js 20. To update from the actions' own pages. | Outdated info |
+
 ## Weekly metrics
 
 Counted per AI output. Open items are not counted.
