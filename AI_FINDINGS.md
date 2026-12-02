@@ -79,6 +79,7 @@ This log records what the AI got right, what had to be fixed, and why.
 | 30 Nov | GitHub Actions workflow (AI) | Kept | Ran green first time: 34 passed, 0 skipped — so the Stripe secret was really read (Stripe tests skip without a key, and the run would still be green). | — |
 | 30 Nov | Secret in CI logs | Kept | Searched the run log for `sk_test`: no hits. The key shows as `***` in the step's env. | — |
 | 30 Nov | Workflow action versions | Open | AI used `actions/checkout@v4` and `actions/setup-python@v5`; GitHub warns they run on deprecated Node.js 20. To update from the actions' own pages. | Outdated info |
+| 2 Dec | Parametrize refactor of the 5 error tests (AI) | Rejected | All checks survived and the 401 cases still ran without a key, but test names changed (breaks CI history), 4 comments were lost, and 8-value rows were hard to read. Kept the original 5 tests. | Readability / lost information |
 
 ## Weekly metrics
 
