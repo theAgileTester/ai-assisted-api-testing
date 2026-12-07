@@ -80,6 +80,8 @@ This log records what the AI got right, what had to be fixed, and why.
 | 30 Nov | Secret in CI logs | Kept | Searched the run log for `sk_test`: no hits. The key shows as `***` in the step's env. | — |
 | 30 Nov | Workflow action versions | Open | AI used `actions/checkout@v4` and `actions/setup-python@v5`; GitHub warns they run on deprecated Node.js 20. To update from the actions' own pages. | Outdated info |
 | 2 Dec | Parametrize refactor of the 5 error tests (AI) | Rejected | All checks survived and the 401 cases still ran without a key, but test names changed (breaks CI history), 4 comments were lost, and 8-value rows were hard to read. Kept the original 5 tests. | Readability / lost information |
+| 7 Dec | Prompt A (short, one line) → Gemini: cancel PaymentIntent test | Rejected | Wrote mock-only tests: it asserted values it had put into the mock itself and never called Stripe. Also needed the extra `stripe` package. Proves nothing about the real API. | Missing context (prompt) |
+| 7 Dec | Prompt B (structured) → Gemini: cancel PaymentIntent test | Kept | 2 passed first time against real Stripe, followed our session-fixture pattern, and all 4 assumptions were confirmed (HTTP 400, `invalid_request_error`, `payment_intent_unexpected_state`). Saved as `prompts/cancel-payment-intent.md`. | — |
 
 ## Weekly metrics
 
