@@ -86,6 +86,7 @@ This log records what the AI got right, what had to be fixed, and why.
 | 8 Dec | Email boundary test (512 chars) | Fixed | Sent `"a" * 512`: right length but not an email, so Stripe returned 400 "Invalid email address". The AI followed `maxLength` but ignored what the field means. Fixed with a valid-format value (`a…@example.com`, exactly 512) → 200. | Wrong test data |
 | 8 Dec | Email over-length test (513 chars) | Fixed | Passed, but could have passed for the wrong reason (invalid format and too long both return `param: email`). Checked the error message: "must be at most 512 characters", so Stripe checks length first. Now uses a valid-format value so the test can only fail on length. | Possible false positive |
 | 8 Dec | "List your assumptions" instruction | Rejected | The prompt asked for the assumptions not in the spec excerpt; the output skipped it silently. | Ignored instruction |
+| 9 Dec | Risk coverage: AI vs human (25 risks, Weeks 1–4) | — | Human review, not AI output. AI first raised 10 of 15 product risks, mostly documented rules; the human raised 5 money edge cases and all 10 test-reliability/security risks. Table in README. | — |
 
 ## Weekly metrics
 

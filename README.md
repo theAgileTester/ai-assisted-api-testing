@@ -104,3 +104,50 @@ Status: **Run** = executed and results reviewed · **Designed** = idea reviewed,
 | P8 | Stripe | £30.00 with an insufficient-funds test card | 402, `decline_code` = `insufficient_funds`, `amount_received` = 0 | Real payment risk AI missed |
 
 **Summary:** 24 AI-generated tests and ideas reviewed (8 Postman, 3 pytest, 1 ReqRes, 12 Stripe) · 4 cases added by the human tester, all for payment risks or weak assertions the AI missed.
+
+## Risk Coverage: AI vs Human
+
+Who first raised each risk across Weeks 1–4 (9 Nov – 8 Dec 2026). Evidence is in `AI_FINDINGS.md` and the test case tables above.
+
+### A. Product / payment risks (could Stripe behave wrongly?)
+
+| # | Risk | First raised by | Evidence |
+|---|------|-----------------|----------|
+| 1 | Missing required field (`amount`) | 🤖 AI | P2 |
+| 2 | Decimal amount (smallest-unit rule) | 🤖 AI | P3 |
+| 3 | Amount over 8 digits | 🤖 AI | P4 |
+| 4 | Request without an API key (401) | 🤖 AI | P7 |
+| 5 | Test key creating live data (`livemode`) | 🤖 AI | C3 |
+| 6 | Two customers with the same email | 🤖 AI | C4 |
+| 7 | Deleted customer can still be read | 🤖 AI | 16 Nov |
+| 8 | Field lengths and enum values | 🤖 AI (from OpenAPI spec) | 8 Dec |
+| 9 | Double charge on retry (idempotency) | 🤖 AI | 23 Nov |
+| 10 | Cancelling a payment that already succeeded | 🤖 AI | 7 Dec |
+| 11 | Decline for insufficient funds | 👩‍💻 Human | P8, 12 Nov |
+| 12 | Tax calculation without an address | 👩‍💻 Human | C6a/b |
+| 13 | JPY amount below 30p after conversion to GBP | 👩‍💻 Human (by running) | 19 Nov |
+| 14 | Refunding more than was paid | 👩‍💻 Human | 24 Nov |
+| 15 | Email with valid length but invalid format | 👩‍💻 Human | 8 Dec |
+
+### B. Test reliability / security risks (could a test lie or leak?)
+
+| # | Risk | First raised by |
+|---|------|-----------------|
+| 16 | Status-only check passes against the wrong URL | 👩‍💻 Human |
+| 17 | Weak assertion accepting any 4xx | 👩‍💻 Human |
+| 18 | "Date equals today" fails at weekends (flaky) | 👩‍💻 Human |
+| 19 | ReqRes test passes with wrong data (no body checks) | 👩‍💻 Human |
+| 20 | Exchange-rate-dependent JPY boundary (flaky) | 👩‍💻 Human |
+| 21 | Secret key printed in a failing test's traceback | 👩‍💻 Human |
+| 22 | Part of the key suggested for a public file | 👩‍💻 Human |
+| 23 | Cleanup "verified" in the wrong sandbox | 👩‍💻 Human |
+| 24 | JSON schema missing 28 of 45 fields | 👩‍💻 Human (by comparison) |
+| 25 | Over-length email test could pass for the wrong reason | 👩‍💻 Human |
+
+| | 🤖 AI | 👩‍💻 Human |
+|---|---|---|
+| A. Product / payment (15) | 10 | 5 |
+| B. Test reliability / security (10) | 0 | 10 |
+| **Total (25)** | **10 (40%)** | **15 (60%)** |
+
+**Takeaway:** AI was strong at the rules written in the docs (required fields, limits, enums). The human tester found most of the money edge cases (insufficient funds, over-refund, currency conversion, tax) and every risk of a test lying or leaking a secret.
