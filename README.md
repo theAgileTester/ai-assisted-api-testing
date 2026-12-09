@@ -151,3 +151,5 @@ Who first raised each risk across Weeks 1–4 (9 Nov – 8 Dec 2026). Evidence i
 | **Total (25)** | **10 (40%)** | **15 (60%)** |
 
 **Takeaway:** AI was strong at the rules written in the docs (required fields, limits, enums). The human tester found most of the money edge cases (insufficient funds, over-refund, currency conversion, tax) and every risk of a test lying or leaking a secret.
+
+Full story: [AI vs Me: 25 Risks, One Scoreboard](docs/ai-vs-me-scoreboard.md)
