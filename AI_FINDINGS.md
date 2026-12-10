@@ -87,6 +87,8 @@ This log records what the AI got right, what had to be fixed, and why.
 | 8 Dec | Email over-length test (513 chars) | Fixed | Passed, but could have passed for the wrong reason (invalid format and too long both return `param: email`). Checked the error message: "must be at most 512 characters", so Stripe checks length first. Now uses a valid-format value so the test can only fail on length. | Possible false positive |
 | 8 Dec | "List your assumptions" instruction | Rejected | The prompt asked for the assumptions not in the spec excerpt; the output skipped it silently. | Ignored instruction |
 | 9 Dec | Risk coverage: AI vs human (25 risks, Weeks 1–4) | — | Human review, not AI output. AI first raised 10 of 15 product risks, mostly documented rules; the human raised 5 money edge cases and all 10 test-reliability/security risks. Table in README. | — |
+| 10 Dec | pytest-html report setup (AI): pinned `pytest-html==4.1.1`, `--self-contained-html`, output in git-ignored `reports/` | Kept | Report matched the terminal: 55 passed, 0 failed, 0 skipped, so no Stripe test was silently skipped. Environment section shows only Python, platform and plugin versions; the report text (checked via its PDF export) contains no `sk_test`. | — |
+| 10 Dec | Sharing the report as a PDF | Rejected | The browser's PDF export printed the local file path, including the Mac username, in the footer. Not committed; the README uses a cropped screenshot instead. | Personal data exposure |
 
 ## Weekly metrics
 

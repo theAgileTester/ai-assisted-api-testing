@@ -18,6 +18,21 @@ cp .env.example .env
 python -m pytest
 ```
 
+## Test report
+
+Generate an HTML report with [pytest-html](https://pypi.org/project/pytest-html/):
+
+```bash
+python -m pytest --html=reports/report.html --self-contained-html
+open reports/report.html
+```
+
+`reports/` is git-ignored, so reports stay local.
+
+![pytest-html report: 55 passed, 0 failed, 0 skipped](docs/images/pytest-html-report.png)
+
+*Run on 10 Dec 2026: 55 passed, 0 failed, 0 skipped in 31 s.*
+
 ## Structure
 
 | Path | Purpose |
