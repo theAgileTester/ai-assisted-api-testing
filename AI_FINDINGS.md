@@ -80,8 +80,14 @@ This log records what the AI got right, what had to be fixed, and why.
 | 30 Nov | Secret in CI logs | Kept | Searched the run log for `sk_test`: no hits. The key shows as `***` in the step's env. | — |
 | 30 Nov | Workflow action versions | Open | AI used `actions/checkout@v4` and `actions/setup-python@v5`; GitHub warns they run on deprecated Node.js 20. To update from the actions' own pages. | Outdated info |
 | 2 Dec | Parametrize refactor of the 5 error tests (AI) | Rejected | All checks survived and the 401 cases still ran without a key, but test names changed (breaks CI history), 4 comments were lost, and 8-value rows were hard to read. Kept the original 5 tests. | Readability / lost information |
+
+## Week 5 (7–11 Dec 2026)
+
+| Date | AI output | Result | What happened | Mistake type |
+|------|-----------|--------|---------------|--------------|
 | 7 Dec | Prompt A (short, one line) → Gemini: cancel PaymentIntent test | Rejected | Wrote mock-only tests: it asserted values it had put into the mock itself and never called Stripe. Also needed the extra `stripe` package. Proves nothing about the real API. | Missing context (prompt) |
 | 7 Dec | Prompt B (structured) → Gemini: cancel PaymentIntent test | Kept | 2 passed first time against real Stripe, followed our session-fixture pattern, and all 4 assumptions were confirmed (HTTP 400, `invalid_request_error`, `payment_intent_unexpected_state`). Saved as `prompts/cancel-payment-intent.md`. | — |
+| 7 Dec | Cancel PaymentIntent: state coverage | Open | The 2 cancel tests cover one cancellable state (`requires_payment_method`) and one error (`succeeded`). Stripe's docs list 4 more cancellable states. Not yet tested: `requires_capture` (cancel should release the held amount), `requires_confirmation`, `requires_action`, and cancelling an already-canceled payment. | Missing case |
 | 8 Dec | ChatGPT: 19 tests for POST /v1/customers from Stripe's OpenAPI spec (stripe/openapi `spec3.json`, API 2026-09-30) | Fixed | Boundaries (256/257, 512/513, 20/21) and `tax_exempt` enum read correctly from the spec, and it did not invent an `error.code`. Used a `stripe_session` fixture that exists only in `test_stripe_cancel.py` — my prompt said "existing fixture" (prompt mistake, not AI). Fixture added to the file. | Missing context (prompt) |
 | 8 Dec | Email boundary test (512 chars) | Fixed | Sent `"a" * 512`: right length but not an email, so Stripe returned 400 "Invalid email address". The AI followed `maxLength` but ignored what the field means. Fixed with a valid-format value (`a…@example.com`, exactly 512) → 200. | Wrong test data |
 | 8 Dec | Email over-length test (513 chars) | Fixed | Passed, but could have passed for the wrong reason (invalid format and too long both return `param: email`). Checked the error message: "must be at most 512 characters", so Stripe checks length first. Now uses a valid-format value so the test can only fail on length. | Possible false positive |
@@ -99,6 +105,11 @@ Counted per AI output. Open items are not counted.
 | 1 | 22 | 9 | 13 | 0 | 41% |
 | 2 | 15 | 9 | 6 | 0 | 60% |
 | 3 | 9 | 6 | 3 | 0 | 67% |
+| 4 | 3 | 2 | 0 | 1 | 67% |
+| 5 | 7 | 2 | 3 | 2 | 29% |
+| **Total** | **56** | **28** | **25** | **3** | **50%** |
+
+Not counted: Open items, the 9 Dec risk coverage review (human work) and the 10 Dec PDF export (made by the browser, not AI).
 
 **Week 1 takeaway:** Most fixes were weak assertions and unverified sources. AI listed the documented parameters well but missed real payment risks, which I added. Running the tests raised the score: some AI ideas turned out to be correct only once they were run.
 
@@ -137,3 +148,23 @@ every failure came from the test itself.
 | **Total** | **12** | **10 (83%)** | **2 (17%)** |
 
 (The refund run that failed because of a copy-paste error is not counted against AI.)
+
+**Week 4 takeaway:** AI's CI workflow worked first time and kept the Stripe key masked in the logs. The one rejection was a refactor that passed every check but made the tests harder to read and broke their names in CI history: a change can be correct and still not be worth keeping.
+
+**Week 5 takeaway:** The kept-as-written share fell to 29%, because the tasks got harder, not because AI got worse. Generating tests from the OpenAPI spec, AI read every limit and enum correctly but used a 512-character value that was not an email. Prompt A was a deliberately weak prompt in a two-prompt experiment, so its rejection was expected. One fix (a missing fixture) came from my prompt, not from AI.
+
+## Final metrics (9 Nov – 11 Dec 2026)
+
+- **56** AI outputs reviewed: **28** kept as written (50%), **25** fixed, **3** rejected.
+- Kept as written by week: 41% → 60% → 67% → 67% → 29%.
+- **55** automated tests, all passing in the 10 Dec local run (pytest-html report).
+- **25** risks found: AI raised 10 first, I raised 15 (see the Risk Coverage table in the README).
+- No failing test in five weeks was a Stripe bug: every failure came from the test, the data or the setup.
+
+## Top 5 lessons
+
+1. **Expected results come from the official docs, and when the docs are silent, run it.** AI invented error codes and cited a third-party blog as docs; I got 1 of 3 idempotency results wrong by guessing. The JPY 30p minimum and the HTTP 400 codes were only found by running the tests.
+2. **Green is not proof.** A status-only test passed against the wrong URL, an assertion accepted any 4xx, and an over-length test could pass for the wrong reason. Check what a test would catch, and check that nothing was skipped.
+3. **AI tests one edge, not the whole boundary.** For cancel, AI tested one cancellable state and one error, while Stripe lists five cancellable states; `requires_capture`, where cancelling releases held money, was missed. For email, the length was right but the value was not an email.
+4. **Secrets leak through side doors.** The Stripe key appeared in a failing test's traceback, AI suggested putting part of it in a public file, and a PDF export showed my local file path. Check logs, reports and exports, not just code.
+5. **Better prompts make AI more correct, not more suspicious.** Clear context and rules raised the kept-as-written share from 41% to 67%, and the structured prompt beat the short one. But in the risk coverage review, AI found 0 of the 10 risks about tests lying or leaking: that part stays with the tester.
